@@ -136,7 +136,6 @@ impl WarpdriveState {
         let view = ctx.resources.views.get(view_handle);
         let buffer = ctx.resources.buffers.get(view.buffer);
         let config = &ctx.state.config;
-        
 
         // Gather jump points
         let mut jump_points = Vec::new();

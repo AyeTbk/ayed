@@ -7,7 +7,14 @@ use std::{
 use ayed_glob::Glob;
 
 use crate::{
-    command::{CommandRegistry, ExecuteCommandContext, helpers::focused_buffer_command, options::{Options, ParsedOptions}}, panels::list_picker::{ListPickerItem, ListPickerItemKind}, state::{Diagnostic, DiagnosticKind, State}, utils::{path::PathExt, string_utils::byte_index_to_char_index},
+    command::{
+        CommandRegistry, ExecuteCommandContext,
+        helpers::focused_buffer_command,
+        options::{Options, ParsedOptions},
+    },
+    panels::list_picker::{ListPickerItem, ListPickerItemKind},
+    state::{Diagnostic, DiagnosticKind, State},
+    utils::{path::PathExt, string_utils::byte_index_to_char_index},
 };
 
 pub fn register_list_picker_commands(cr: &mut CommandRegistry) {
@@ -57,7 +64,6 @@ pub fn register_list_picker_commands(cr: &mut CommandRegistry) {
 
 // == Buffer picker stuff ==
 
-
 fn register_buffer_picker_commands(cr: &mut CommandRegistry) {
     fn filter_impl(_opt: &ParsedOptions, ctx: &mut ExecuteCommandContext) -> Result<(), String> {
         let Some(view_handle) = ctx.state.focused_view(&ctx.panels) else {
@@ -97,7 +103,9 @@ fn register_buffer_picker_commands(cr: &mut CommandRegistry) {
             }
 
             // Ugly hack to preselect the active editor buffer easily, for the *-fill command.
-            let filter_text = if let Some(aeb) = &active_editor_buffer && *aeb == handle {
+            let filter_text = if let Some(aeb) = &active_editor_buffer
+                && *aeb == handle
+            {
                 "<<ACTIVE_EDITOR_BUFFER>>".to_string()
             } else {
                 String::new()
@@ -128,7 +136,9 @@ fn register_buffer_picker_commands(cr: &mut CommandRegistry) {
         Ok(())
     });
 
-    cr.register("buffer-picker-filter-list", "nodoc", |opt, mut ctx| filter_impl(opt, &mut ctx));
+    cr.register("buffer-picker-filter-list", "nodoc", |opt, mut ctx| {
+        filter_impl(opt, &mut ctx)
+    });
 }
 
 // == Search results picker stuff ==
