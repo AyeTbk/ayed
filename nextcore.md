@@ -7,12 +7,7 @@
 ### Uncategorized
 
 Registers
-Multieditor
-Support for diffing
-Workspaces
-Logical content
 Buffer content properties
-Panels
 UI/UX
 UI layout
 Rendering Api
@@ -50,7 +45,7 @@ On load (most likely at startup), plugins register one by one their data,
 config, commands, ...
 On unload (most likely initated by user), core cleans things up.
 
-TODO Plugins interdependency
+Plugins interdependency could be explicitly modeled by having plugins inform code of the other plugins it depends on and then that information could be used to disable plugins lacking their dependencies and show errors, but *lets not do that for now*.
 
 
 ## DataStorage
@@ -58,14 +53,52 @@ TODO Plugins interdependency
 All command-accessible state, runtime borrowchecking for flexibility.
 Dynamic, dynamic registration, think typeid hashmap.
 
-TODO Should buffer be big and contain a lot, or should stuff be spread out
-	 in storage? Like, markers. Should they be in the buffer struct?
+Buffers should be big and contains all or most of the data that pertains to them (except for plugins stuff, there should be buffer lifecycle events they can hook to in order to do cleanup) so things are mostly centralized and easy to cleanup.
+
+
+## Panels
+
+Keep doing whats being done in "nucore", dyn trait and all. Seems fine.
+Panels have a "panel type" defined by a name string.
+Panels have unique ids made up of their "panel type" and a monotonically increasing number (per archetype) (so its also a string).
+
+
+### Panel focus
+
+state focused-panel contains id of focused panel?
+Controls?:
+- Could have warpdrive-like panel focus selection.
+- "arrow keys" navigation.
+- c-w c-w auto-next
+
+Panels can be marked as auto-focusable. This allows to move to it with just a generic "next focus" command. Think moving across editors without ending up in the file tree view or something.
+
+Certain panels dont need nor want focus, what do?
+- method/field saying whether panel can have focus. (focusable)
+- if system tries to give such a panel focus (it shouldnt normally), it finds the best auto-focusable candidate instead (same as if focused panel got deleted).
+
+
+## Multieditor
+
+This implies layouting, config contexts...
+TODO elaborate
+
+
+## Workspaces
+
+TODO 
+How to identify a workspace? Needs an id? (WorkspaceId)
+
+Do i need workspace lifecycle events? Could be useful to setup / teardown LSP
+
 
 ## Buffers
 
 Buffers will be addressed uniquely with monotonically increasing ids.
 
 Plz rename type Selections to SelectionSet.
+
+Buffers should expose lifecycle events (opened, modified, reloaded, closed) so commands can hook on them.
 
 
 ### Markers
@@ -90,9 +123,25 @@ plugins?), or some automatic scheme is used (ref counting).
 
 ### Virtual content
 
-Virtual lines. Insert themselves between lines. Positioned by a marker with 0-column.
-Virtual inline spans. Insert themselves within a line. Positioned by a marker.
+Virtual lines: insert themselves between lines. Positioned by a marker with 0-column.
+Virtual inline spans: insert themselves within a line. Positioned by a marker.
 Motions/cursors/selections ignore them. Line number display needs to adapt.
+Virtual lines and spans can be used to implement a code diff view for example.
+
+TODO other stuff to elaborate:
+Hiding lines: for code folding?
+Also, I feel like tabs should be handled separately as a different kind of virtual content, because they are also physical content.
+
+TODO how does that work for line wrapping? Put it into words to make sure clear how it works and how virtual content is used to make it.
+
+
+### Diffing
+
+TODO how should this be done
+I can figure this one out later, i dont think i have to wait for this to start implementing stuff.
+
+Seems like virtual lines possibly need custom highlights, for ex. to make removed code have a red background or text color. Alternatively, highlights could be expressed in different "spaces"? Physical, logical, view...
+TODO add a Highlight analysis to figure this out (above paragraph).
 
 
 ### Different buffer types?
@@ -171,15 +220,16 @@ that might need one to bring one.
 Entirely expressed as modules that can be loaded or unloaded cleanly.
 Modules may come from disk or from memory.
 
-Contexts: focused-view, view, etc. How to represent?
-ex maybe: config.for_view(ViewId) -> &AppliedConfig
-Are there other contexts than views? maybe global? workspace?
-- Anything that could be seen simultaneously while needing separate
-  config, like two editors open side by side with files of different
-  languages. Would require competing syntax mappings => different contexts.
-- Can multiple different things need to respond to input differently and
-  simultaneously? (No? focus kinda makes it not a possibility?)
-- Background processing of sorts? (like what??)
+The contexts have been chosen, and they are as follow:
+- Global
+  - extended by Workspaces (one context per)
+    - extended by Views (one context per)
+
+How to access contexts? ex:
+- config.global() -> &AppliedConfig
+- config.for_workspace(WorkspaceId) -> &AppliedConfig
+- config.for_view(ViewId) -> &AppliedConfig
+
 
 ### Substitutions
 
